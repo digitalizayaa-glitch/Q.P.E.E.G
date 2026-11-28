@@ -49,7 +49,7 @@ const EXTRA_BY_NAME = {
     /* bebida de cacao "0 % azúcar": suelen endulzarse con sucralosa */
     "Cocoa 0% azúcar": [2, 40, 0, 1],
     "Johnny's Chocolate (polvo)": [1, 20, 17, 0],
-    "Torta de arroz": [0.8, 200, 3, 0],
+    "Torta de arroz": [0.8, 200, 3, 0], "Arroz con pollo (de fiesta)": [2, 600, 0, 0],
     "Tamal de cerdo": [4, 650, 0, 0], "Tamal de frijol": [7, 550, 0, 0], "Tamal asado": [1.5, 200, 12, 0], "Chicharritos de harina o maíz (snack)": [0.5, 180, 0.3, 0],
     "Palomitas simples (de aire, sin aceite)": [3.5, 2, 0, 0], "Palomitas de cine": [3.3, 300, 0, 0],
     "Palomitas con sal y mantequilla moderada": [3.4, 250, 0, 0],
