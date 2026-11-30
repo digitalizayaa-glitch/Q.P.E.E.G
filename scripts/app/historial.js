@@ -160,8 +160,35 @@ const CHART_PERIODS = {
 };
 const LB_TO_KG = 0.4536;
 
-/* Grupos de fechas del periodo, del más antiguo al actual (sin días futuros) */
-function chartBuckets(period) {
+/* Fecha (clave) del primer registro del historial que se está viendo */
+function chartFirstKey(mode) {
+    let first = null;
+    const note = k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && (!first || k < first)) first = k; };
+    if (mode === "food") Object.keys((state.food && state.food.log) || {}).forEach(note);
+    else if (mode === "sport") Object.keys(state.sports || {}).forEach(k => { if ((state.sports[k] || []).length) note(k); });
+    else Object.values(state.logs || {}).forEach(byDate => Object.keys(byDate || {}).forEach(note));
+    return first;
+}
+
+/* Cuántos grupos tiene la gráfica: desde el del primer registro hasta el actual (al menos los que se ven) */
+function chartBucketCount(period, firstKey) {
+    const { count, back } = CHART_PERIODS[period];
+    if (!firstKey) return count;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const [y, mo, d] = firstKey.split("-").map(Number);
+    const first = new Date(y, mo - 1, d);
+    let span;
+    if (period === "day") span = Math.round((today - first) / 864e5);
+    else if (period === "week") {
+        const mon = x => new Date(x.getFullYear(), x.getMonth(), x.getDate() - ((x.getDay() + 6) % 7));
+        span = Math.round((mon(today) - mon(first)) / (7 * 864e5));
+    } else span = (today.getFullYear() - first.getFullYear()) * 12 + today.getMonth() - first.getMonth();
+    return Math.max(count, Math.min(count + back, span + 1));
+}
+
+/* Grupos de fechas, del más antiguo (el del primer registro) al actual (sin días futuros).
+   Se ven los últimos `count` corridos `chartShift` hacia atrás; el resto queda a los lados para deslizar */
+function chartBuckets(period, total = CHART_PERIODS[period].count) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const todayKey = dateKey(today);
@@ -169,8 +196,7 @@ function chartBuckets(period) {
     const daysFrom = (start, n) => Array.from({ length: n }, (_, i) => dateKey(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i))).filter(k => k <= todayKey);
     const short = d => d.toLocaleDateString("es-ES", { day: "numeric", month: "short" }).replace(".", "");
 
-    for (let n = CHART_PERIODS[period].count - 1; n >= 0; n--) {
-        const i = n + chartShift;   /* corrida hacia atrás al deslizar sobre la gráfica */
+    for (let i = total - 1; i >= 0; i--) {
         if (period === "day") {
             const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
             out.push({ label: String(d.getDate()), title: d.toLocaleDateString("es-ES", { day: "numeric", month: "long" }), keys: [dateKey(d)] });
@@ -279,7 +305,13 @@ function daySessions(key) {
 }
 
 function renderHistoryChart(box, animate) {
-    const buckets = chartBuckets(chartPeriod);
+    const total = chartBucketCount(chartPeriod, chartFirstKey(historyMode));
+    const buckets = chartBuckets(chartPeriod, total);
+    const count = CHART_PERIODS[chartPeriod].count;
+    chartShift = Math.max(0, Math.min(total - count, chartShift));
+    /* ¿el grupo i se ve ahora? (el resumen de arriba cuenta solo lo que se ve) */
+    const inView = i => { const a = total - count - chartShift; return i >= a && i < a + count; };
+    const seen = points => points.filter(p => inView(p.i));
     const perDay = chartPeriod === "day";
     const fmt = v => fmtNum(Math.round(v), 0);
     box.innerHTML = "";
@@ -294,7 +326,7 @@ function renderHistoryChart(box, animate) {
         dotPanel(box, {
             buckets, points, goal, animate, aria: "Calorías",
             styleOf: () => ({ color: "var(--ui)", shape: 0 }),
-            summary: () => `Promedio <b>${fmt(points.reduce((a, p) => a + p.value, 0) / points.length)} kcal</b>${perDay ? "" : " al día"} · meta ${fmt(goal)}`,
+            summary: () => { const v = seen(points); return v.length ? `Promedio <b>${fmt(v.reduce((a, p) => a + p.value, 0) / v.length)} kcal</b>${perDay ? "" : " al día"} · meta ${fmt(goal)}` : `Sin comidas en estos días · meta ${fmt(goal)}`; },
             detail: p => `${buckets[p.i].title} · <b>${fmt(p.value)} kcal</b>${perDay ? "" : ` al día (${p.n} ${p.n === 1 ? "día" : "días"})`}`,
             empty: "Aún no hay comidas registradas en este periodo."
         });
@@ -316,11 +348,11 @@ function renderHistoryChart(box, animate) {
             });
         });
         const colors = glowVariants(Math.max(1, groups.filter(g => g.group !== WORKOUT_EXTRA_GROUP).length));
-        const total = buckets.reduce((a, b) => a + b.keys.reduce((s2, k) => s2 + daySessions(k).reduce((t, x) => t + x.volume, 0), 0), 0);
+        const lifted = () => buckets.reduce((a, b, i) => a + (inView(i) ? b.keys.reduce((s2, k) => s2 + daySessions(k).reduce((t, x) => t + x.volume, 0), 0) : 0), 0);
         dotPanel(box, {
             buckets, points, groups, animate, aria: "Peso levantado",
             styleOf: workoutStyleOf(groups, colors),
-            summary: () => `Total <b>${fmt(total)} kg</b> levantados${perDay ? "" : " · puntos = promedio por sesión"}`,
+            summary: () => `Total <b>${fmt(lifted())} kg</b> levantados${perDay ? "" : " · puntos = promedio por sesión"}`,
             detail: p => `${p.name} · ${buckets[p.i].title} · <b>${fmt(p.value)} kg</b>${p.n > 1 ? ` (promedio de ${p.n} sesiones)` : ""}`,
             empty: "Aún no hay entrenos registrados en este periodo."
         });
@@ -350,14 +382,14 @@ function renderHistoryChart(box, animate) {
         return;
     }
     const colors = glowVariants(groups.length);
-    const total = points.reduce((a, p) => a + p.value, 0);
-    const sessions = points.reduce((a, p) => a + p.n, 0);
+    const load = () => seen(points).reduce((a, p) => a + p.value, 0);
+    const sessions = () => seen(points).reduce((a, p) => a + p.n, 0);
     dotPanel(box, {
         buckets, points, groups, animate, aria: "Carga de deportes",
         heading: "Carga 100 = ejercicio moderado",
         goal: chartPeriod === "day" ? 100 : null, goalLabel: "Moderado",
         styleOf: group => { const k = Math.max(0, groups.findIndex(g => g.group === group)); return { color: colors[k], shape: k }; },
-        summary: () => `Carga total <b>${fmtNum(total, 0)}</b> · ${sessions} ${sessions === 1 ? "salida" : "salidas"}${chartPeriod === "day" ? "" : " · cada punto suma las salidas"}`,
+        summary: () => `Carga total <b>${fmtNum(load(), 0)}</b> · ${sessions()} ${sessions() === 1 ? "salida" : "salidas"}${chartPeriod === "day" ? "" : " · cada punto suma las salidas"}`,
         detail: p => `${p.name} · ${buckets[p.i].title} · carga <b>${p.value}</b>${sportSummary(p.raw) ? " · " + sportSummary(p.raw) : ""}${p.n > 1 ? ` (${p.n} veces)` : ""}`
     });
 }
@@ -421,11 +453,15 @@ function dotPanel(box, { buckets, points, groups = [], H, goal = null, goalLabel
     const step = niceStep(top / (H > 250 ? 4 : 2));
     const max = Math.ceil(top / step) * step;
     const y = v => m.t + ph - (v / max) * ph;
-    const slot = pw / buckets.length;
+    /* se ven `view` grupos; los demás (más antiguos, o más nuevos si se corrió) esperan a los lados, fuera del recorte */
+    const view = Math.min(buckets.length, CHART_PERIODS[chartPeriod].count);
+    const slot = pw / view;
+    const maxShift = buckets.length - view;
+    const offsetFor = shift => -(buckets.length - view - shift) * slot;
     /* zona donde deslizar corre la gráfica: el área de los puntos, sin los bordes (para no robarle el gesto
        a cambiar de sección) */
-    box._chartSlot = slot;
-    box._chartZone = { l: m.l + 14, r: W - m.r - 14, t: m.t, b: m.t + ph };
+    box._chart = { slot, maxShift, offsetFor, zone: { l: m.l + 14, r: W - m.r - 14, t: m.t, b: m.t + ph },
+                   refresh: () => { if (!box.querySelector(".chart-svg.has-selection")) { caption.innerHTML = summary(); fitCaption(caption); } } };
     const short = v => (v >= 1000 ? `${fmtNum(v / 1000, 1)} k` : fmtNum(v, v < 10 ? 1 : 0));
 
     points.forEach(p => {
@@ -439,12 +475,15 @@ function dotPanel(box, { buckets, points, groups = [], H, goal = null, goalLabel
     for (let v = 0; v <= max + 1e-9; v += step) {
         svg += `<line class="chart-grid" x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/><text class="chart-tick" x="${m.l - 6}" y="${y(v) + 3}" text-anchor="end">${short(v)}</text>`;
     }
-    const every = buckets.length > 7 ? 2 : 1;
+    svg += `<line class="chart-base" x1="${m.l}" x2="${W - m.r}" y1="${m.t + ph}" y2="${m.t + ph}"/>`;
+    if (goal) svg += `<line class="chart-goal" x1="${m.l}" x2="${W - m.r}" y1="${y(goal)}" y2="${y(goal)}"/><text class="chart-goal-label" x="${goalLabel === "Meta" ? W - m.r : m.l + 2}" y="${y(goal) - 5}" text-anchor="${goalLabel === "Meta" ? "end" : "start"}">${goalLabel}</text>`;
+    /* lo que se desliza: fechas, líneas y puntos, recortado al área de la gráfica */
+    svg += `<clipPath id="chartClip"><rect x="${m.l - 1}" y="0" width="${pw + 2}" height="${H}"/></clipPath>
+        <g clip-path="url(#chartClip)"><g class="chart-scroll" style="transform:translateX(${offsetFor(chartShift)}px)">`;
+    const every = view > 7 ? 2 : 1;
     buckets.forEach((b, i) => {
         if ((buckets.length - 1 - i) % every === 0) svg += `<text class="chart-label" x="${m.l + slot * i + slot / 2}" y="${H - 6}" text-anchor="middle">${b.label}</text>`;
     });
-    svg += `<line class="chart-base" x1="${m.l}" x2="${W - m.r}" y1="${m.t + ph}" y2="${m.t + ph}"/>`;
-    if (goal) svg += `<line class="chart-goal" x1="${m.l}" x2="${W - m.r}" y1="${y(goal)}" y2="${y(goal)}"/><text class="chart-goal-label" x="${goalLabel === "Meta" ? W - m.r : m.l + 2}" y="${y(goal) - 5}" text-anchor="${goalLabel === "Meta" ? "end" : "start"}">${goalLabel}</text>`;
 
     [...new Set(points.map(p => p.group))].forEach(group => {
         const ps = points.filter(p => p.group === group).sort((a, b) => a.i - b.i);
@@ -458,7 +497,7 @@ function dotPanel(box, { buckets, points, groups = [], H, goal = null, goalLabel
             <circle class="chart-hit" cx="${p.x}" cy="${p.y}" r="18"/>
         </g>`;
     });
-    svg += `</svg>`;
+    svg += `</g></g></svg>`;
     box.insertAdjacentHTML("beforeend", svg);
 
     /* tocar un punto muestra su detalle; tocarlo otra vez vuelve al resumen */
@@ -475,7 +514,9 @@ function dotPanel(box, { buckets, points, groups = [], H, goal = null, goalLabel
         fitCaption(caption);
     });
 
-    if (animate) svgEl.querySelectorAll(".chart-pt").forEach((g, k) =>
+    /* entran solo los puntos que se ven (los de los lados ya están en su sitio) */
+    const a0 = buckets.length - view - chartShift;
+    if (animate) [...svgEl.querySelectorAll(".chart-pt")].filter(g => { const i = points[Number(g.dataset.n)].i; return i >= a0 && i < a0 + view; }).forEach((g, k) =>
         g.animate([{ opacity: 0, transform: "scale(.4)" }, { opacity: 1, transform: "none" }], { duration: 300 * NAV_SPEED, delay: k * 14 * NAV_SPEED, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }));
 }
 
@@ -577,18 +618,40 @@ function openHistoryDay(key) {
 function chartSwipeZone(e) {
     const svg = e.target.closest && e.target.closest("#historyChart .chart-svg");
     const box = document.getElementById("historyChart");
-    if (!svg || !box._chartZone) return false;
+    if (!svg || !box._chart || box._chart.maxShift <= 0) return false;
     const r = svg.getBoundingClientRect(), sx = r.width / (svg.viewBox.baseVal.width || r.width);
-    const x = (e.clientX - r.left) / sx, y = (e.clientY - r.top) / sx, z = box._chartZone;
+    const x = (e.clientX - r.left) / sx, y = (e.clientY - r.top) / sx, z = box._chart.zone;
     return x >= z.l && x <= z.r && y >= z.t && y <= z.b;
 }
 
-/* Arrastre horizontal sobre la gráfica: a la derecha va a días anteriores, a la izquierda vuelve hacia hoy */
+/* Arrastre horizontal sobre la gráfica: sigue al dedo (a la derecha, días anteriores; a la izquierda, hacia hoy).
+   Pasado el primer registro o el día de hoy, ofrece resistencia y al soltar vuelve */
+function chartDragPos(base, dx) {
+    const c = document.getElementById("historyChart")._chart;
+    let s = base + dx / c.slot;
+    if (s < 0) s *= 0.25;
+    else if (s > c.maxShift) s = c.maxShift + (s - c.maxShift) * 0.25;
+    return s;
+}
+
 function chartDrag(base, dx) {
-    const box = document.getElementById("historyChart");
-    const slot = box._chartSlot || 20;
-    const next = Math.max(0, Math.min(CHART_PERIODS[chartPeriod].back, base + Math.round(dx / slot)));
-    if (next === chartShift) return;
-    chartShift = next;
-    renderHistoryChart(box, false);
+    const box = document.getElementById("historyChart"), c = box._chart, g = box.querySelector(".chart-scroll");
+    if (!c || !g) return;
+    g.getAnimations().forEach(a => a.cancel());
+    g.style.transform = `translateX(${c.offsetFor(chartDragPos(base, dx))}px)`;
+}
+
+/* Al soltar: con un poco de impulso, se asienta en el grupo más cercano con la misma curva suave del resto de la app */
+function chartDragEnd(base, dx, velocity) {
+    const box = document.getElementById("historyChart"), c = box._chart, g = box.querySelector(".chart-scroll");
+    if (!c || !g) return;
+    const from = chartDragPos(base, dx);
+    const target = Math.max(0, Math.min(c.maxShift, Math.round(from + (velocity * 180) / c.slot)));
+    chartShift = target;
+    const end = `translateX(${c.offsetFor(target)}px)`;
+    const dist = Math.abs(target - from);
+    g.animate([{ transform: g.style.transform }, { transform: end }],
+        { duration: Math.min(520, 240 + dist * 22) * NAV_SPEED, easing: "cubic-bezier(.2,.8,.2,1)" });
+    g.style.transform = end;
+    c.refresh();
 }
