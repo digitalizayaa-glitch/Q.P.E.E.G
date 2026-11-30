@@ -196,7 +196,8 @@ function initSwipe() {
     app.addEventListener("pointerdown", e => {
         if (SWIPE.busy || (e.pointerType === "mouse" && e.button !== 0)) return;
         if (e.target.closest("input, textarea, select, .value-live, .value-armed, .value-free")) return;   /* valores activos o libres: el gesto es del valor */
-        g = { x: e.clientX, y: e.clientY, t: performance.now(), inHeader: !!e.target.closest("header"), axis: null, ctx: null, p: 0, dir: 0, can: false };
+        g = { x: e.clientX, y: e.clientY, t: performance.now(), inHeader: !!e.target.closest("header"), axis: null, ctx: null, p: 0, dir: 0, can: false,
+              chart: historyView === "chart" && chartSwipeZone(e) };
     });
 
     window.addEventListener("pointermove", e => {
@@ -206,6 +207,11 @@ function initSwipe() {
         if (!g.axis) {
             if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
             g.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+            /* deslizar de lado sobre la gráfica la recorre (no cambia de sección) */
+            if (g.chart && g.axis === "x") { g.ctx = { chart: true, el: document.getElementById("historyChart") }; g.base = chartShift; g.dragging = true; }
+        }
+        if (g.ctx && g.ctx.chart) { chartDrag(g.base, dx); return; }
+        if (!g.ctx) {
             g.ctx = swipeContext(g.inHeader, g.axis);
             if (!g.ctx) { g = null; return; }
             if (g.ctx.list) { g.stops = workoutStops(); g.base = g.stops[workoutPage] || 0; g.ctx.el.getAnimations().forEach(a => a.cancel()); }
@@ -240,6 +246,7 @@ function initSwipe() {
         const gesture = g;
         g = null;
         if (!gesture.dragging) return;
+        if (gesture.ctx.chart) { SWIPE.justDragged = true; setTimeout(() => { SWIPE.justDragged = false; }, 60); return; }
 
         gesture.ctx.el.style.willChange = "";
         SWIPE.justDragged = true;

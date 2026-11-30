@@ -15,6 +15,7 @@ const HISTORY_KIND = { workout: "Entrenos", food: "Calorías", sport: "Deportes"
 
 let historyView = "calendar";   /* "calendar" o "chart" */
 let chartPeriod = "day";        /* "day", "week" o "month" */
+let chartShift = 0;             /* cuántos días/semanas/meses hacia atrás se corrió la gráfica (deslizando sobre ella) */
 
 function renderHistory(animate) {
     const now = new Date();
@@ -33,7 +34,7 @@ function renderHistory(animate) {
     const monthsBtn = document.getElementById("histMonthsBtn");
     monthsBtn.textContent = isChart ? `Por ${CHART_PERIODS[chartPeriod].label.toLowerCase()}` : "Calendario completo";
     monthsBtn.onclick = isChart
-        ? () => { const order = Object.keys(CHART_PERIODS); chartPeriod = order[(order.indexOf(chartPeriod) + 1) % order.length]; renderHistory(true); }
+        ? () => { const order = Object.keys(CHART_PERIODS); chartPeriod = order[(order.indexOf(chartPeriod) + 1) % order.length]; chartShift = 0; renderHistory(true); }
         : openMonthPicker;
 
     const chartBtn = document.getElementById("histChartBtn");
@@ -153,9 +154,9 @@ async function fadeHistoryView(next) {
 /* ---------- Gráfica del historial: calorías o peso levantado (kg × reps) ---------- */
 
 const CHART_PERIODS = {
-    day:   { label: "Días",    unit: "día",    count: 14 },
-    week:  { label: "Semanas", unit: "semana", count: 8 },
-    month: { label: "Meses",   unit: "mes",    count: 6 }
+    day:   { label: "Días",    unit: "día",    count: 14, back: 365 },
+    week:  { label: "Semanas", unit: "semana", count: 8,  back: 104 },
+    month: { label: "Meses",   unit: "mes",    count: 6,  back: 36 }
 };
 const LB_TO_KG = 0.4536;
 
@@ -168,7 +169,8 @@ function chartBuckets(period) {
     const daysFrom = (start, n) => Array.from({ length: n }, (_, i) => dateKey(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i))).filter(k => k <= todayKey);
     const short = d => d.toLocaleDateString("es-ES", { day: "numeric", month: "short" }).replace(".", "");
 
-    for (let i = CHART_PERIODS[period].count - 1; i >= 0; i--) {
+    for (let n = CHART_PERIODS[period].count - 1; n >= 0; n--) {
+        const i = n + chartShift;   /* corrida hacia atrás al deslizar sobre la gráfica */
         if (period === "day") {
             const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
             out.push({ label: String(d.getDate()), title: d.toLocaleDateString("es-ES", { day: "numeric", month: "long" }), keys: [dateKey(d)] });
@@ -420,6 +422,10 @@ function dotPanel(box, { buckets, points, groups = [], H, goal = null, goalLabel
     const max = Math.ceil(top / step) * step;
     const y = v => m.t + ph - (v / max) * ph;
     const slot = pw / buckets.length;
+    /* zona donde deslizar corre la gráfica: el área de los puntos, sin los bordes (para no robarle el gesto
+       a cambiar de sección) */
+    box._chartSlot = slot;
+    box._chartZone = { l: m.l + 14, r: W - m.r - 14, t: m.t, b: m.t + ph };
     const short = v => (v >= 1000 ? `${fmtNum(v / 1000, 1)} k` : fmtNum(v, v < 10 ? 1 : 0));
 
     points.forEach(p => {
@@ -565,4 +571,24 @@ function openHistoryDay(key) {
     } else {
         showSection("week");
     }
+}
+
+/* ¿El toque empezó dentro de la zona de la gráfica que se puede deslizar? */
+function chartSwipeZone(e) {
+    const svg = e.target.closest && e.target.closest("#historyChart .chart-svg");
+    const box = document.getElementById("historyChart");
+    if (!svg || !box._chartZone) return false;
+    const r = svg.getBoundingClientRect(), sx = r.width / (svg.viewBox.baseVal.width || r.width);
+    const x = (e.clientX - r.left) / sx, y = (e.clientY - r.top) / sx, z = box._chartZone;
+    return x >= z.l && x <= z.r && y >= z.t && y <= z.b;
+}
+
+/* Arrastre horizontal sobre la gráfica: a la derecha va a días anteriores, a la izquierda vuelve hacia hoy */
+function chartDrag(base, dx) {
+    const box = document.getElementById("historyChart");
+    const slot = box._chartSlot || 20;
+    const next = Math.max(0, Math.min(CHART_PERIODS[chartPeriod].back, base + Math.round(dx / slot)));
+    if (next === chartShift) return;
+    chartShift = next;
+    renderHistoryChart(box, false);
 }
