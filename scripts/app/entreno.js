@@ -74,8 +74,16 @@ function setWorkoutOffset(y, animate) {
         { duration: 340 * NAV_SPEED, easing: "cubic-bezier(.2,.8,.2,1)" }).settled;
 }
 
+/* En vez de puntos, una flecha hacia abajo (como ">" girado) del mismo ancho que ocuparían los puntos;
+   solo aparece si todavía hay más ejercicios abajo */
 function renderWorkoutDots() {
-    renderDots(document.getElementById("workoutDots"), workoutStops().length, workoutPage);
+    const box = document.getElementById("workoutDots");
+    const total = workoutStops().length;
+    const more = total > 1 && workoutPage < total - 1;
+    const w = total * 7 + (total - 1) * 6;
+    box.innerHTML = more
+        ? `<svg class="more-arrow" width="${w}" height="7" viewBox="0 0 ${w} 7" aria-label="Hay más abajo"><polyline points="1,1 ${w / 2},6 ${w - 1},1"/></svg>`
+        : "";
 }
 
 function shiftWorkoutPage(direction) {

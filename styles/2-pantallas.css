@@ -120,6 +120,9 @@
 
 .page-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--glass-border); }
 .page-dot.active { background: var(--text-2); }
+/* Flecha de "hay más abajo" del entreno: gris opaco como los puntos */
+.more-arrow { display: block; overflow: visible; }
+.more-arrow polyline { fill: none; stroke: var(--glass-border); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 .routine-help {
     text-align: center;
