@@ -197,7 +197,7 @@ function initSwipe() {
         if (SWIPE.busy || (e.pointerType === "mouse" && e.button !== 0)) return;
         if (e.target.closest("input, textarea, select, .value-live, .value-armed, .value-free")) return;   /* valores activos o libres: el gesto es del valor */
         g = { x: e.clientX, y: e.clientY, t: performance.now(), inHeader: !!e.target.closest("header"), axis: null, ctx: null, p: 0, dir: 0, can: false,
-              chart: historyView === "chart" && chartSwipeZone(e) };
+              chart: historyView === "chart" && chartSwipeZone(e), cal: calendarSwipeZone(e) };
     });
 
     window.addEventListener("pointermove", e => {
@@ -209,13 +209,16 @@ function initSwipe() {
             g.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
             /* deslizar de lado sobre la gráfica la recorre (no cambia de sección) */
             if (g.chart && g.axis === "x") { g.ctx = { chart: true, el: document.getElementById("historyChart") }; g.base = chartShift; g.dragging = true; }
+            /* y sobre el calendario, recorre los meses */
+            if (g.cal && g.axis === "x") { g.ctx = { cal: true }; g.dragging = true; calendarDragStart(); }
         }
-        if (g.ctx && g.ctx.chart) {
+        if (g.ctx && (g.ctx.chart || g.ctx.cal)) {
             /* velocidad de los últimos ~80 ms (para el impulso al soltar) */
             const now = performance.now();
             if (!g.lt || now - g.lt > 80) { g.lx = g.cx ?? g.x; g.lt = g.ct ?? g.t; }
             g.cx = e.clientX; g.ct = now;
-            chartDrag(g.base, dx); return;
+            if (g.ctx.cal) calendarDrag(dx); else chartDrag(g.base, dx);
+            return;
         }
         if (!g.ctx) {
             g.ctx = swipeContext(g.inHeader, g.axis);
@@ -252,9 +255,10 @@ function initSwipe() {
         const gesture = g;
         g = null;
         if (!gesture.dragging) return;
-        if (gesture.ctx.chart) {
+        if (gesture.ctx.chart || gesture.ctx.cal) {
             SWIPE.justDragged = true; setTimeout(() => { SWIPE.justDragged = false; }, 60);
             const dt = Math.max(1, performance.now() - (gesture.lt || gesture.t));
+            if (gesture.ctx.cal) { calendarDragEnd(cancelled ? 0 : e.clientX - gesture.x, cancelled ? 0 : ((e.clientX - (gesture.lx ?? gesture.x)) / dt)); return; }
             chartDragEnd(gesture.base, e.clientX - gesture.x, cancelled ? 0 : ((e.clientX - (gesture.lx ?? gesture.x)) / dt));
             return;
         }

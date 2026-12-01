@@ -32,10 +32,10 @@ function renderHistory(animate) {
 
     /* En la gráfica, "Calendario completo" pasa a ser el filtro: cada toque cambia Días → Semanas → Meses */
     const monthsBtn = document.getElementById("histMonthsBtn");
-    monthsBtn.textContent = isChart ? `Por ${CHART_PERIODS[chartPeriod].label.toLowerCase()}` : "Calendario completo";
-    monthsBtn.onclick = isChart
-        ? () => { const order = Object.keys(CHART_PERIODS); chartPeriod = order[(order.indexOf(chartPeriod) + 1) % order.length]; chartShift = 0; renderHistory(true); }
-        : openMonthPicker;
+    /* (en el calendario no hace falta: los meses se recorren deslizando sobre él) */
+    monthsBtn.hidden = !isChart;
+    monthsBtn.textContent = `Por ${CHART_PERIODS[chartPeriod].label.toLowerCase()}`;
+    monthsBtn.onclick = () => { const order = Object.keys(CHART_PERIODS); chartPeriod = order[(order.indexOf(chartPeriod) + 1) % order.length]; chartShift = 0; renderHistory(true); };
 
     const chartBtn = document.getElementById("histChartBtn");
     chartBtn.textContent = isChart ? "Ver calendario" : "Ver gráfica";
@@ -74,6 +74,14 @@ function renderHistory(animate) {
         return;
     }
 
+    fillMonthGrid(grid, year, month, true);
+    if (animate) popIn(grid.children);
+}
+
+
+/* Llena una cuadrícula con el mes (cabecera de días y un botón por día). live = false: copia de un mes vecino
+   que se ve mientras se desliza, sin toques */
+function fillMonthGrid(grid, year, month, live) {
     ["L", "M", "X", "J", "V", "S", "D"].forEach(letter => {
         const h = document.createElement("div");
         h.className = "history-weekday";
@@ -88,7 +96,7 @@ function renderHistory(animate) {
         grid.appendChild(blank);
     }
 
-    const todayKey = dateKey(now);
+    const todayKey = dateKey(new Date());
     const daysInMonth = new Date(year, month + 1, 0).getDate();
 
     for (let d = 1; d <= daysInMonth; d++) {
@@ -111,6 +119,8 @@ function renderHistory(animate) {
 
         if (key > todayKey) {
             cell.classList.add("future");
+        } else if (!live) {
+            /* mes vecino mientras se desliza: solo se ve */
         } else if (historyMode === "workout") {
             cell.onclick = () => navFade(() => openHistoryDay(key));
         } else if (historyMode === "sport") {
@@ -125,7 +135,6 @@ function renderHistory(animate) {
         grid.appendChild(cell);
     }
 
-    if (animate) popIn(grid.children);
 }
 
 const DAY_STATUS_WORDS = {
@@ -538,38 +547,6 @@ function popIn(elements) {
     });
 }
 
-/* Ventana con todos los meses (del primero con datos hasta el actual) para saltar a uno anterior */
-function openMonthPicker() {
-    const now = new Date();
-    let firstYear = now.getFullYear();
-
-    const note = key => { const y = parseInt(key.slice(0, 4), 10); if (y > 1990 && y < firstYear) firstYear = y; };
-    Object.values(state.logs).forEach(byDate => Object.keys(byDate).forEach(note));
-    Object.keys((state.food && state.food.log) || {}).forEach(note);
-
-    const names = [];
-    for (let m = 0; m < 12; m++) {
-        const n = new Date(2000, m, 1).toLocaleDateString("es-ES", { month: "long" });
-        names.push(n.charAt(0).toUpperCase() + n.slice(1));
-    }
-
-    const groups = [];
-    for (let y = now.getFullYear(); y >= firstYear; y--) {
-        const lastMonth = y === now.getFullYear() ? now.getMonth() : 11;
-        const items = [];
-        for (let m = lastMonth; m >= 0; m--) {
-            const offset = (y - now.getFullYear()) * 12 + (m - now.getMonth());
-            items.push({ label: names[m], sub: offset === historyOffset ? "viendo" : (offset === 0 ? "actual" : ""), value: offset });
-        }
-        groups.push({ title: String(y), items });
-    }
-
-    openPicker({
-        title: `Calendario completo · ${HISTORY_KIND[historyMode]}`,
-        groups,
-        onPick: offset => { historyOffset = offset; renderHistory(); }
-    });
-}
 
 /* Tocar un día: abre su entreno si ya existe, o el selector de días de la rutina */
 /* Estado del día en el calendario: la rutina activa y el entreno extraordinario juntos (gana el peor) */
@@ -654,4 +631,83 @@ function chartDragEnd(base, dx, velocity) {
         { duration: Math.min(520, 240 + dist * 22) * NAV_SPEED, easing: "cubic-bezier(.2,.8,.2,1)" });
     g.style.transform = end;
     c.refresh();
+}
+
+/* ── Calendario: los meses se recorren deslizando de lado sobre él (sigue al dedo, como la gráfica) ── */
+
+/* ¿El toque empezó sobre el calendario (sin los bordes, que siguen cambiando de sección)? */
+function calendarSwipeZone(e) {
+    const grid = document.getElementById("historyGrid");
+    if (historyView !== "calendar" || grid.hidden || !e.target.closest || !e.target.closest("#historyGrid")) return false;
+    if (!grid.querySelector(".history-cell")) return false;   /* "Selecciona una rutina…" */
+    const r = grid.getBoundingClientRect();
+    return e.clientX >= r.left + 14 && e.clientX <= r.right - 14;
+}
+
+/* Meses a los que se puede ir: desde el del primer registro hasta el actual */
+function calendarMinOffset() {
+    const first = chartFirstKey(historyMode);
+    if (!first) return 0;
+    const now = new Date(), [y, m] = first.split("-").map(Number);
+    return Math.min(0, (y - now.getFullYear()) * 12 + (m - 1) - now.getMonth());
+}
+
+/* Al empezar a deslizar: el mes anterior y el siguiente quedan listos a los lados, fuera de la pantalla */
+function calendarDragStart() {
+    const grid = document.getElementById("historyGrid");
+    grid.getAnimations().forEach(a => a.cancel());
+    grid.querySelectorAll(".month-ghost").forEach(g => g.remove());
+    const section = document.getElementById("history");
+    const pad = parseFloat(getComputedStyle(section).paddingLeft) || 0;
+    const D = grid.offsetWidth + 2 * pad;
+    const now = new Date();
+    const ghost = (offset, side) => {
+        const v = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+        const el = document.createElement("div");
+        el.className = "history-grid month-ghost";
+        el.setAttribute("aria-hidden", "true");
+        el.style.transform = `translateX(${side * D}px)`;
+        fillMonthGrid(el, v.getFullYear(), v.getMonth(), false);
+        grid.appendChild(el);
+    };
+    const prev = historyOffset - 1 >= calendarMinOffset(), next = historyOffset + 1 <= 0;
+    if (prev) ghost(historyOffset - 1, -1);
+    if (next) ghost(historyOffset + 1, 1);
+    grid._cal = { D, prev, next };
+}
+
+function calendarDragPos(dx) {
+    const c = document.getElementById("historyGrid")._cal;
+    /* sin mes a ese lado: resistencia */
+    if ((dx > 0 && !c.prev) || (dx < 0 && !c.next)) return dx * 0.25;
+    return Math.max(-c.D, Math.min(c.D, dx));
+}
+
+function calendarDrag(dx) {
+    const grid = document.getElementById("historyGrid");
+    if (grid._cal) grid.style.transform = `translateX(${calendarDragPos(dx)}px)`;
+}
+
+/* Al soltar: pasa al mes de al lado si se deslizó lo suficiente (o rápido); si no, vuelve. Misma curva suave */
+async function calendarDragEnd(dx, velocity) {
+    const grid = document.getElementById("historyGrid"), c = grid._cal;
+    if (!c) return;
+    const x = calendarDragPos(dx);
+    const dir = dx > 0 ? -1 : 1;   /* a la derecha: mes anterior */
+    const can = dir < 0 ? c.prev : c.next;
+    const go = can && (Math.abs(x) > c.D * 0.22 || (Math.abs(velocity) > 0.4 && Math.abs(dx) > 24));
+    const to = go ? -dir * c.D : 0;
+    SWIPE.busy = true;
+    try {
+        await grid.animate([{ transform: `translateX(${x}px)` }, { transform: `translateX(${to}px)` }],
+            { duration: (go ? 320 : 260) * NAV_SPEED, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" }).finished.catch(() => {});
+    } finally {
+        grid.getAnimations().forEach(a => a.cancel());
+        grid.style.transform = "";
+        grid._cal = null;
+        if (go) historyOffset += dir;
+        if (go) renderHistory(false);
+        else grid.querySelectorAll(".month-ghost").forEach(g => g.remove());
+        SWIPE.busy = false;
+    }
 }

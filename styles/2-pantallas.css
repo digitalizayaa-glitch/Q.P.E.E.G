@@ -515,3 +515,8 @@ main::-webkit-scrollbar { display: none; }
 #exercises.section.active,
 #workout.section.active { flex: 1 0 auto; min-height: auto; overflow: visible; }
 #routinesContainer { flex: 1 0 auto; min-height: auto; overflow: visible; }
+
+/* Calendario deslizable: el mes de al lado espera fuera de la pantalla mientras se arrastra */
+.history-grid { position: relative; }
+.history-grid.month-ghost { position: absolute; inset: 0 0 auto 0; pointer-events: none; }
+.history-grid.month-ghost .history-cell { animation: none; }

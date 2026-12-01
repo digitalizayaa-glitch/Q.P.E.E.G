@@ -44,7 +44,7 @@ def main():
 
             # Historial: los botones no se mueven y todas las gráficas miden lo mismo
             pg.evaluate("showSection('history')"); navegador.quieto(pg)
-            pos = lambda: pg.evaluate("['histModeBtn','histMonthsBtn','histChartBtn'].map(i => Math.round(document.getElementById(i).getBoundingClientRect().top))")
+            pos = lambda: pg.evaluate("['histModeBtn','histChartBtn'].map(i => Math.round(document.getElementById(i).getBoundingClientRect().top))")
             box = lambda: round(pg.evaluate("document.getElementById('historyChart').getBoundingClientRect().height"))
             first, sizes, places = pos(), set(), set()
             kinds = []
