@@ -86,7 +86,7 @@ const EXTRA_BY_NAME = {
     "Nuggets de pollo Pipasa": [0.3, 230, 0, 0], "Queso (Turrialba, semiduro, fresco, mozzarella)": [0, 170, 0, 0],
     "Mozzarella Great Value Low skin": [0, 170, 0, 0], "Queso Delactomy rallado": [0, 180, 0, 0],
     "Queso palmito": [0, 190, 0, 0],
-    "Elotitos en conserva (Magna)": [1.5, 330, 1, 0],
+    "Elotitos en conserva (Magna)": [0.15, 37, 0.1, 0],
     "Torta de carne Zaragoza": [0, 505, 0, 0],
     "Queso Turrialba del Prado": [0, 150, 0, 0], "Queso Dos Pinos 50%+ proteína": [0, 200, 0, 0],
     "String cheese (stick)": [0, 200, 0, 0], "Chicharritos Jacks de cerdo (chicharrón)": [0, 170, 0, 0],

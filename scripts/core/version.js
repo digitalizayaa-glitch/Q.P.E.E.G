@@ -5,7 +5,7 @@
     Cada teléfono ve el aviso de novedades una sola vez por versión.
 ========================================================= */
 
-const APP_VERSION = "2.8.14";   /* x.y.Z sin notas = hotfix: no sale en Novedades */
+const APP_VERSION = "2.8.15";   /* x.y.Z sin notas = hotfix: no sale en Novedades */
 
 const CHANGELOG = [
     {
