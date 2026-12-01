@@ -46,8 +46,7 @@ const FEEDBACK_DONE_DAYS = 60;       /* los ya atendidos se borran a los 60 día
 /* Orígenes exactos de la app (el propio origen del Worker siempre vale). Otros: variable ALLOWED_ORIGINS, con comas */
 const ALLOWED_ORIGINS = [
     "https://qpeeg.digitalizayaa.workers.dev",
-    "https://digitalizayaa-glitch.github.io",       /* app anterior, mientras dure la mudanza */
-    "http://localhost:8080"
+    "https://digitalizayaa-glitch.github.io"        /* app anterior, mientras dure la mudanza */
 ];
 export const SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
