@@ -3,11 +3,10 @@
    La "key" no es secreta (el servidor no la usa): la seguridad está en que los datos viajan
    cifrados con el código de cuenta. url vacía = la sincronización no aparece en la app. */
 const QPEEG_HOME = "https://qpeeg.digitalizayaa.workers.dev";
-const QPEEG_AT_HOME = typeof location !== "undefined" && location.origin === QPEEG_HOME;
 
 const QPEEG_SYNC = {
-    /* en casa: el mismo servidor que sirve la app; desde la dirección anterior: el servidor de siempre */
-    url: QPEEG_AT_HOME ? QPEEG_HOME : "https://qpeeg-sync.digitalizayaa.workers.dev",
+    /* siempre el Worker "qpeeg" (el antiguo "qpeeg-sync" está apagado); la dirección anterior está en sus orígenes */
+    url: QPEEG_HOME,
     key: "publica"
 };
 

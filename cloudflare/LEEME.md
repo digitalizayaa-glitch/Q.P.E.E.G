@@ -7,8 +7,8 @@ app y la sincronización. Se publica solo en cada push a `main` (Workers Builds 
 - `worker.js`: el servidor. Rutas `/rest/v1/rpc/qpeeg_*`; todo lo demás son archivos de la app (`/` = `index.html`).
 - `esquema.sql`: tablas de la base D1 `qpeeg-sync` (id `825b350c-ea59-4235-ad1e-1b39195c15ee`). Usa
   `CREATE TABLE IF NOT EXISTS`: se puede volver a aplicar. Los cambios de esquema se aplican a mano antes de publicar.
-- El Worker `qpeeg-sync` (https://qpeeg-sync.digitalizayaa.workers.dev) es el servidor anterior, con la misma base.
-  Lo usa la dirección anterior de la app (GitHub Pages) mientras dura la mudanza; después se puede borrar.
+- El Worker `qpeeg-sync` (https://qpeeg-sync.digitalizayaa.workers.dev) es el servidor anterior, con la misma base. Está apagado (sin dirección workers.dev) desde el 30/11/2026: la app, también desde la dirección
+  anterior (GitHub Pages), sincroniza con `qpeeg`. Se puede borrar.
 
 El servidor no puede leer las cuentas: recibe bloques cifrados en el teléfono con una llave que sale del
 código de cuenta, identificados por una huella del código (no el código).
@@ -23,7 +23,8 @@ código de cuenta, identificados por una huella del código (no el código).
 | `shared_training` | datos de entrenamiento de quien aceptó compartirlos (sin cifrar, id anónimo) |
 
 ## Protección
-- **Orígenes:** solo la app (su propio origen, la dirección anterior y `localhost:8080`). Otro dominio: añadirlo en
+- **Orígenes:** solo la app (su propio origen y la dirección anterior). Para probar la sincronización en local, añadir
+  `http://localhost:8080` a la variable de entorno `ALLOWED_ORIGINS` de un Worker de pruebas, nunca al de producción. Otro dominio: añadirlo en
   `ALLOWED_ORIGINS` de `worker.js` o como variable de entorno `ALLOWED_ORIGINS` (separada por comas).
 - **Tope de peticiones:** 120 por minuto por IP (binding `RL` en `wrangler.jsonc`); responde 429.
 - **Cabeceras de seguridad** en los archivos (`_headers`) y política de contenido (CSP) en `index.html`.
