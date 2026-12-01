@@ -236,7 +236,9 @@ const FOOD_CATALOG = {
     v: [
         ["Vegetales frescos (ensalada)", "1 taza"],
         ["Vegetales hervidos / cocidos", "1/2 taza"],
-        ["Chimichurri tico (tomate, cebolla, culantro, limón)", "1/2 taza (80 g)"]
+        ["Chimichurri tico (tomate, cebolla, culantro, limón)", "1/2 taza (80 g)"],
+        /* Elotitos (baby corn) en salmuera, p. ej. Magna (frasco de 120 g escurrido): ~26 kcal/100 g → 1 vegetal ≈ 90 g */
+        ["Elotitos en conserva (Magna)", "1/2 taza escurridos (90 g, 3/4 de frasco)"]
     ],
     fr: [
         ["Banano", "1 pequeño (70 g)"],
