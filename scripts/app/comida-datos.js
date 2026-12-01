@@ -186,6 +186,9 @@ const FOOD_CATALOG = {
         ["Queso (Turrialba, semiduro, fresco, mozzarella)", "28 g"],
         ["Mozzarella Great Value Low skin", "26 g"],
         /* Queso palmito (el de hebras que se deshilacha): ~294 kcal/100 g, 25 g proteína, 20 g grasa, 2,8 g carbohidratos */
+        /* Tortas de carne Zaragoza (etiqueta, por 100 g: 215 kcal, 16 g proteína, 4 g carbohidratos, 15 g grasa,
+           674 mg sodio); bolsa de 450 g con 6 tortas → 75 g cada una */
+        ["Torta de carne Zaragoza", "1 torta (75 g)", "tortas", 1, { k: 161, c: 3, p: 12, f: 11.3, pt: { mg: 1.5, g: 1 } }],
         ["Queso palmito", "30 g (1 tira gruesa)", { k: 88, c: 0.8, p: 7.5, f: 6, pt: { mg: 1 } }],
         ["Queso Delactomy rallado", "23 g"],
         ["Queso Turrialba del Prado", "25 g"],
