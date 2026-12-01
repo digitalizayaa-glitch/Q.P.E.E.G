@@ -126,6 +126,9 @@ const FOOD_CATALOG = {
         /* Arroz con pollo de fiesta (tico): arroz con achiote y consomé, pollo desmenuzado, aceite, vainica, zanahoria,
            maíz y petit pois. 1 taza (≈200 g) ≈ 330 kcal: ~45 g carbohidratos, 15 g proteína, 10 g grasa */
         ["Arroz con pollo (de fiesta)", "1 taza (200 g)", "tazas", 1, { k: 330, c: 45, p: 15, f: 10, pt: { h: 2.5, bg: 1, g: 1.5 } }],
+        /* Pasta con queso casera (mac & cheese, p. ej. conchitas): pasta con salsa de queso, leche y mantequilla.
+           1 taza (≈200 g) ≈ 380 kcal: ~44 g carbohidratos, 15 g proteína, 16 g grasa */
+        ["Pasta con queso (mac & cheese casero)", "1 taza (200 g)", "tazas", 1, { k: 380, c: 44, p: 15, f: 16, pt: { h: 2.5, mg: 1, g: 2 } }],
         ["Torta de arroz", "1 torta (100 g)", { k: 295, c: 44,   p: 8.2, f: 9.5, pt: { h: 2.5, l: 0.5, g: 1 } }],
         ["Chicharritos de harina o maíz (snack)", "15 g", { k: 75, c: 9, p: 1,   f: 4,   pt: { h: 0.5, g: 1 } }],
         /* Palomitas de maíz (USDA): reventadas con aire ≈ 31 kcal por taza (8 g); de cine (con aceite y sal) ≈ 55 kcal
