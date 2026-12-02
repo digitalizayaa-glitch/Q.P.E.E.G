@@ -136,6 +136,14 @@ test("figuras: cada regla apunta a una pose que existe", () => {
     assert.deepEqual([...missing], []);
     assert.equal(call("figureMoveFor", "Press banca"), "bench");
     assert.equal(call("figureMoveFor", "Ejercicio inventado"), "curl", "sin coincidencia usa la figura por defecto");
+    assert.equal(call("figureMoveFor", "Sentadilla Hack"), "hacksquat");
+    assert.equal(call("figureMoveFor", "Remo con apoyo al pecho o gironda"), "chestrow");
+    assert.equal(call("figureMoveFor", "Curl de bíceps con barra Z"), "curl");
+    assert.equal(call("figureMoveFor", "Biserie: Curl de bíceps con barra Z + Extensión de tríceps en polea"), "curl");
+    assert.equal(call("figureMoveFor", "Extensión de tríceps en polea sobre la cabeza"), "overhead");
+    assert.equal(call("figureMoveFor", "Press de banca plano"), "bench");
+    assert.equal(call("figureMoveFor", "Abductores en máquina"), "hipabd");
+    assert.equal(call("figureMoveFor", "Aductores en máquina"), "hipadd");
 });
 
 test("figuras: todas las poses generan un SVG", () => {

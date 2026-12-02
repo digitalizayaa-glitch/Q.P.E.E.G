@@ -331,6 +331,16 @@ const FIGURE_POSES = {
         j: { h: [64, 30], n: [59, 38], p: [46, 64], e: [72, 46], w: [86, 50], k: [32, 80], f: [16, 92], k2: [49, 86], f2: [49, 108] },
         kit: [["handle", 15, 92]], arrows: [[24, 72, 6, 66, 12, 76]]
     },
+    hacksquat: {   /* sentadilla hack: espalda apoyada en el respaldo inclinado de la máquina, sube en diagonal */
+        props: `M14 22 L38 98 L52 110 M58 104 L84 96 M84 96 V110 ${FLOOR}`,
+        j: { h: [26, 24], n: [30, 36], p: [42, 74], e: [46, 46], w: [36, 34], k: [66, 70], f: [66, 100], t: [76, 98] },
+        kit: [["handle", 36, 33]], arrows: [[90, 74, 82, 46]]
+    },
+    chestrow: {   /* remo con apoyo al pecho: pecho sobre el respaldo inclinado, los codos suben hacia atrás */
+        props: `M46 86 L72 56 M59 71 V110 M44 110 H74 ${FLOOR}`,
+        j: { h: [68, 38], n: [60, 48], p: [32, 76], e: [44, 58], w: [62, 66], k: [44, 92], f: [36, 108] },
+        kit: [["handle", 63, 67]], arrows: [[84, 88, 70, 70]]
+    },
     plank: {   /* se mantiene: sin flecha */
         props: FLOOR,
         j: { h: [82, 88], n: [72, 92], p: [42, 96], e: [72, 108], w: [84, 108], k: [27, 101], f: [12, 107] },
@@ -340,6 +350,12 @@ const FIGURE_POSES = {
 
 /* Ejercicio → postura (por palabras del nombre; lo más específico primero) */
 const FIGURE_RULES = [
+    [/hack/, "hacksquat"],
+    [/apoyo (al )?pecho|pecho apoyado|chest supported/, "chestrow"],
+    [/curl[^+]*barra z/, "curl"],
+    [/(triceps|extension)[^+]*sobre (la )?cabeza/, "overhead"],
+    [/press (de )?banca/, "bench"],
+    [/abductor[^+]*maq/, "hipabd"],
     [/goblet/, "goblet"],
     [/sumo/, "sumo"],
     [/aduccion|aductor/, "hipadd"],
