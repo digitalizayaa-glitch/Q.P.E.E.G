@@ -176,11 +176,11 @@ function buildExerciseCard(routineId, dayId, exerciseId) {
         read: () => String(readExerciseLog(routineId, getWorkoutDateKey(), ex()).kg),
         step: dir => changeWorkoutKg(routineId, dayId, exerciseId, dir * KG_STEP),
         onEdit: text => { const n = parseAmount(text); if (n === null) return "x"; setWorkoutKg(routineId, dayId, exerciseId, n); return ""; },
-        /* extraordinario: la unidad se cambia aquí mismo (no tiene editor en Rutinas) */
-        extra: routineId === EXTRA_ROUTINE_ID ? {
+        /* la unidad se cambia aquí mismo y queda guardada en el ejercicio (como en su ⚙) */
+        extra: {
             label: () => `Cambiar a ${unitOf(ex()) === "lb" ? "kg" : "lb"}`,
             onClick: () => { const e = ex(); e.unit = unitOf(e) === "lb" ? "kg" : "lb"; saveState(); unitCap.textContent = unitOf(e); return false; }
-        } : null,
+        },
         onClose: refreshWorkout
     }), VALUE_STEP_PX, { area: kgBox });                   /* todo el cuadro, con "kg" */
     kgBox.append(kgValue, unitCap);
@@ -450,11 +450,12 @@ function updateSemaphore(routineId, dayId, exerciseId) {
 
     const key = getWorkoutDateKey();
     const ranges = targetsFor(routineId, key, ex);
-    const reps = readExerciseLog(routineId, key, ex).reps;
+    const log = readExerciseLog(routineId, key, ex);
+    const reps = log.reps;
     /* extraordinario: sin metas → solo verde (hecho) o sin empezar */
     const free = routineId === EXTRA_ROUTINE_ID;
     const marked = reps.filter(r => r > 0).length;
-    const status = free ? (marked === 0 ? "pending" : "green") : exerciseStatus(ranges, reps);
+    const status = free ? (marked === 0 ? "pending" : "green") : exerciseStatus(ranges, reps, log);
 
     badge.className = `wb-badge ${status}`;
     badge.querySelector("span").textContent = free
@@ -464,7 +465,7 @@ function updateSemaphore(routineId, dayId, exerciseId) {
     const row = document.getElementById(`series-row-${exerciseId}`);
     if (row) row.querySelectorAll(".wb-serie").forEach(el => {
         const i = Number(el.dataset.i);
-        const st = free ? (reps[i] > 0 ? "green" : "") : i >= ex.series.length ? "gold" : serieStatus(ranges[i] || rangeOf(ex), reps[i]);
+        const st = free ? (reps[i] > 0 ? "green" : "") : i >= ex.series.length ? "gold" : serieStatusOf(ranges[i] || rangeOf(ex), reps[i], log, i);
         el.classList.remove("green", "gold", "red");
         if (st) el.classList.add(st);
     });

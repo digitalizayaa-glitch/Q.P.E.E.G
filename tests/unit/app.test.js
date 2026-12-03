@@ -494,6 +494,13 @@ test("nutrición: recordatorio de la próxima marca", () => {
     assert.equal(call("addDaysKey", "2026-11-25", 60), "2027-01-24");
 });
 
+test("entreno: una serie con menos peso que el del ejercicio no cuenta como superada", () => {
+    assert.equal(call("exerciseStatus", [[10, 11], [10, 11]], [12, 10]), "gold");
+    assert.equal(call("exerciseStatus", [[10, 11], [10, 11]], [12, 10], { kg: 60, kgs: { 0: 45 } }), "green", "serie I con 45 < 60: verde");
+    assert.equal(call("exerciseStatus", [[10, 11], [10, 11]], [12, 10], { kg: 60, kgs: { 0: 70 } }), "gold", "con más peso sí es superar");
+    assert.equal(call("exerciseStatus", [[10, 11]], [8], { kg: 60, kgs: { 0: 45 } }), "red", "bajo el mínimo sigue en rojo");
+});
+
 test("historial: días borrados y extraordinarios van juntos como Extraordinario, con estrella", () => {
     app(`state.routines = [{ id: "r1", name: "R", days: [{ id: "push", name: "Push", exercises: [{ id: "a", name: "Press", kg: 50, unit: "kg", series: [{ min: 8, max: 10 }] }] }] }];
         state.logs = { r1: { "2026-11-20": { dayId: "push", exercises: { a: { kg: 50, reps: [10] } } }, "2026-11-21": { dayId: "borrado", exercises: { a: { kg: 50, reps: [10] } } } },

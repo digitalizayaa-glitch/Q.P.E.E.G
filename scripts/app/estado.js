@@ -536,10 +536,18 @@ function serieStatus(range, r) {
     return r < range[0] ? "red" : r > range[1] ? "gold" : "green";
 }
 
+/* Serie hecha con menos peso que el del ejercicio (peso propio más bajo): pasarse de reps no es superar → verde */
+const lighterSerie = (log, i) => !!(log && log.kgs && log.kgs[i] != null && log.kgs[i] < log.kg);
+function serieStatusOf(range, r, log, i) {
+    const st = serieStatus(range, r);
+    return st === "gold" && range && lighterSerie(log, i) ? "green" : st;
+}
+
 /* ranges = [mín, máx] de cada serie (los del día registrado); reps = repeticiones hechas (las extra van después).
-   Rojo si alguna serie no llega al mínimo, dorado si alguna pasa del máximo o hay series extra hechas, verde si todas quedan dentro. */
-function exerciseStatus(ranges, reps) {
-    const states = reps.map((r, i) => (r > 0 ? serieStatus(ranges[i], r) : "")).filter(Boolean);
+   Rojo si alguna serie no llega al mínimo, dorado si alguna pasa del máximo o hay series extra hechas, verde si todas quedan dentro.
+   log (opcional): con él, las series con menos peso que el del ejercicio no cuentan como superadas */
+function exerciseStatus(ranges, reps, log = null) {
+    const states = reps.map((r, i) => (r > 0 ? serieStatusOf(ranges[i], r, log, i) : "")).filter(Boolean);
 
     if (states.length === 0) return "pending";
     if (states.includes("red")) return "red";
@@ -561,10 +569,11 @@ function dayProgress(routine, key) {
     let total = 0, red = 0, unmarked = 0, extra = 0, gold = false;
     const free = routine.id === EXTRA_ROUTINE_ID;   /* extraordinario: sin metas, lo hecho es verde */
     plan.forEach(p => {
-        const reps = entry.exercises[p.id]?.reps || [];
+        const log = entry.exercises[p.id];
+        const reps = log?.reps || [];
         p.t.forEach((range, i) => {
             total++;
-            const st = reps[i] > 0 ? (free ? "green" : serieStatus(range, reps[i])) : "";
+            const st = reps[i] > 0 ? (free ? "green" : serieStatusOf(range, reps[i], log, i)) : "";
             if (!st) unmarked++;
             else { if (st === "red") red++; if (st === "gold") gold = true; }
         });
