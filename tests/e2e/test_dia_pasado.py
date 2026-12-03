@@ -20,6 +20,7 @@ past = date.today() - timedelta(days=1)
 while past.weekday() != 2 or past.month not in (9, 11, 12, 10, 1, 2):
     past -= timedelta(days=1)
 PK = past.isoformat()
+OFF = f"historyOffset = ({past.year} * 12 + {past.month - 1}) - (new Date().getFullYear() * 12 + new Date().getMonth()); "
 ex = {"id": "e1", "name": "Press banca", "kg": 40, "unit": "kg", "series": [{"min": 8, "max": 12}] * 3}
 STATE = {"routines": [{"id": "r1", "name": "Torso-Pierna", "days": [{"id": "d1", "name": "Torso", "exercises": [ex]}]}],
          "activeRoutineId": "r1", "logs": {"r1": {PK: {"dayId": "d1", "exercises": {"e1": {"kg": 40, "reps": [10, 9, 8], "extra": 0}}}}},
@@ -89,7 +90,7 @@ def main():
             r["sin_registro_al_selector"] = sec() == "week" and pg.evaluate("getWorkoutDateKey()") == other
             pg.click("#homeBtn"); navegador.quieto(pg)
             # Deportes: la ventana de deportes de ese día, sin salir del calendario
-            pg.evaluate("historyMode = 'sport'; renderHistory()"); navegador.quieto(pg)
+            pg.evaluate(f"historyMode = 'sport'; {OFF}renderHistory()"); navegador.quieto(pg)   # el mes de ese día (el otro día pudo caer en el mes anterior)
             pg.locator(f".history-grid [data-key='{PK}']").click(); navegador.quieto(pg)
             r["deportes_ventana"] = sec() == "history" and pg.locator(".picker-overlay").count() > 0
             pg.locator(".picker-item", has_text="Correr").click(); navegador.quieto(pg)
@@ -97,7 +98,7 @@ def main():
             pg.locator(".sport-form .dialog-btn.accept").click(); navegador.quieto(pg)
             r["deportes_guardado_ese_dia"] = pg.evaluate(f"(state.sports['{PK}'] || []).some(s => s.k === 'run')")
             # de vuelta a Comida de ese día para probar "Hoy"
-            pg.evaluate("historyMode = 'food'; renderHistory()"); navegador.quieto(pg)
+            pg.evaluate(f"historyMode = 'food'; {OFF}renderHistory()"); navegador.quieto(pg)
             pg.locator(f".history-grid [data-key='{PK}']").click(); navegador.quieto(pg)
 
             # "Hoy" vuelve a hoy en todas

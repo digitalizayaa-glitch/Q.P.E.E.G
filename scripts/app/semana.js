@@ -26,6 +26,8 @@ function shiftWeekTab(direction) {
     if (currentIndex === -1) currentIndex = TAB_ORDER.findIndex(tab => tab.id === "week");
 
     const nextIndex = (currentIndex + direction + TAB_ORDER.length) % TAB_ORDER.length;
+    /* volver a Semana con un entreno de hoy abierto: se regresa al entreno, en el mismo ejercicio */
+    if (TAB_ORDER[nextIndex].id === "week" && resumeWorkout()) return;
     showSection(TAB_ORDER[nextIndex].id);
 }
 

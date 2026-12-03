@@ -54,7 +54,7 @@ function onPhotoSelected(event) {
 function enterApp(animated) {
     const landing = document.getElementById("landing");
     const app = document.getElementById("mainApp");
-    const show = () => setHeaderDateText(getDateText());
+    const show = () => { setHeaderDateText(getDateText()); resumeWhereLeft(); };
 
     if (animated && !SWIPE.busy) {
         switchScreen(landing, app, "flex", show);

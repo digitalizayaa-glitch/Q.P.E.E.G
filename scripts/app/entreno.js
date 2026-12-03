@@ -81,6 +81,10 @@ function renderWorkoutDots() {
     const total = workoutStops().length;
     const more = total > 1 && workoutPage < total - 1;
     const w = total * 7 + (total - 1) * 6;
+    /* recordar en qué ejercicio va (para volver ahí) */
+    if (!viewDate() && activeWorkout.routineId && document.getElementById("workout").classList.contains("active")) {
+        writeResume({ workout: { routineId: activeWorkout.routineId, dayId: activeWorkout.dayId, page: workoutPage } });
+    }
     box.innerHTML = more
         ? `<svg class="more-arrow" width="${w}" height="7" viewBox="0 0 ${w} 7" aria-label="Hay más abajo"><polyline points="1,1 ${w / 2},6 ${w - 1},1"/></svg>`
         : "";

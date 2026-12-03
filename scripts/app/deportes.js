@@ -44,12 +44,16 @@ function askSportData(sport, editing, opts = {}) {
     const vals = {};
     fields.forEach(({ f }) => { vals[f] = editing ? editing.entry[f] || 0 : 0; });
     const ref = sportReference(sport.k);
-    if (!editing) {   /* empieza con un valor normal */
+    if (opts.vals) fields.forEach(({ f }) => { vals[f] = Number(opts.vals[f]) || 0; });   /* lo que se estaba anotando */
+    else if (!editing) {   /* empieza con un valor normal */
         if (ref.rounds) { vals.rounds = ref.rounds; vals.rmin = ref.rmin; }
         else vals[ref.km ? "km" : "min"] = ref.km ? Math.round(ref.km) : Math.round(ref.min / 5) * 5;
     }
 
-    const { sheet, close } = openSheet("sport-sheet", sport.name);
+    /* lo que se va anotando se recuerda (salir de la app y volver lo trae de vuelta); al cerrar se olvida.
+       Desde el calendario (días anteriores) no */
+    const draft = !opts.fromCalendar;
+    const { sheet, close } = openSheet("sport-sheet", sport.name, () => { if (draft) writeResume({ sport: null }); });
     const body = document.createElement("div");
     body.className = "sport-form";
     const grid = document.createElement("div");
@@ -91,6 +95,7 @@ function askSportData(sport, editing, opts = {}) {
         load.innerHTML = any ? `Carga <b>${Math.round(sportLoad(sp))}</b><span>${sub}</span><span>100 = 40 min de ejercicio moderado</span>` : `<span>Pon al menos un dato</span>`;
         saveBtn.disabled = !any;
         hints.forEach(fn => fn());
+        if (draft) writeResume({ sport: { k: sport.k, name: sport.name, editKey: editing ? editing.key : null, editId: editing ? editing.entry.id : null, vals: { ...vals } } });
     };
 
     const cols = fields.map(field => {
@@ -185,6 +190,21 @@ function askSportData(sport, editing, opts = {}) {
     body.append(grid, load, actions);
     sheet.appendChild(body);
     paintLoad();
+}
+
+/* Reabre el deporte que se estaba anotando al salir de la app */
+function resumeSportDraft(d) {
+    if (document.querySelector(".sport-sheet")) return;
+    const def = sportDef(d.k);
+    if (!def) return;
+    const sport = d.k === "custom" ? { ...SPORT_BY_KEY.custom, name: d.name } : { ...def, k: d.k, name: d.name };
+    let editing = null;
+    if (d.editId) {
+        const entry = (state.sports[d.editKey] || []).find(x => x.id === d.editId);
+        if (!entry) { writeResume({ sport: null }); return; }
+        editing = { key: d.editKey, entry };
+    }
+    askSportData(sport, editing, { vals: d.vals || {} });
 }
 
 /* Las versiones anteriores de la app solo entienden { u, v }: se guardan también para que un teléfono

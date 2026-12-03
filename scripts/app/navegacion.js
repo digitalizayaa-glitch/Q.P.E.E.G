@@ -45,6 +45,54 @@ function fitTabLabel() {
     }
 }
 
+/* ---------- Seguir donde se quedó ----------
+   El entreno de hoy que está abierto (y en qué ejercicio va) y el deporte que se estaba anotando
+   se recuerdan: deslizar a otra sección y volver, o salir de la app y entrar, regresa ahí mismo.
+   Solo vale para hoy; se olvida al tocar el nombre del día (vuelve a Semana) o al completar el día. */
+const RESUME_KEY = "qpeeg_resume";
+
+function readResume() {
+    try {
+        const r = JSON.parse(localStorage.getItem(RESUME_KEY) || "null");
+        return r && r.date === dateKey(new Date()) ? r : null;
+    } catch { return null; }
+}
+
+function writeResume(patch) {
+    try {
+        const r = { ...(readResume() || {}), ...patch, date: dateKey(new Date()) };
+        Object.keys(r).forEach(k => { if (r[k] === null) delete r[k]; });
+        localStorage.setItem(RESUME_KEY, JSON.stringify(r));
+    } catch { /* sin almacenamiento: no se recuerda */ }
+}
+
+/* El entreno de hoy que quedó abierto (si el día aún existe y no se completó) */
+function openWorkoutToResume() {
+    const r = readResume(), w = r && r.workout;
+    if (!w || viewDate()) return null;
+    const routine = findRoutine(w.routineId);
+    if (!routine || !findDay(routine, w.dayId)) return null;
+    const entry = state.logs[w.routineId]?.[dateKey(new Date())];
+    if (entry && entry.done) return null;
+    return w;
+}
+
+function resumeWorkout() {
+    const w = openWorkoutToResume();
+    if (!w) return false;
+    activeWorkout = { routineId: w.routineId, dayId: w.dayId };
+    workoutPage = w.page || 0;
+    showSection("workout");
+    return true;
+}
+
+/* Al entrar a la app: el entreno abierto y, encima, el deporte a medio anotar */
+function resumeWhereLeft() {
+    resumeWorkout();
+    const sp = readResume()?.sport;
+    if (sp && !viewDate()) resumeSportDraft(sp);
+}
+
 function showSection(sectionId) {
     document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
     document.getElementById(sectionId).classList.add("active");
@@ -62,8 +110,10 @@ function showSection(sectionId) {
         renderSeriesPanel();
     } else if (sectionId === "workout") {
         const day = findDay(findRoutine(activeWorkout.routineId), activeWorkout.dayId);
-        setHeaderDateText(day ? day.name : "", () => navFade(() => showSection("week")));
+        /* tocar el nombre del día cierra el entreno (vuelve a Semana y ya no se retoma) */
+        setHeaderDateText(day ? day.name : "", () => { writeResume({ workout: null }); navFade(() => showSection("week")); });
         renderWorkoutForDay(activeWorkout.routineId, activeWorkout.dayId);
+        if (!viewDate()) writeResume({ workout: { routineId: activeWorkout.routineId, dayId: activeWorkout.dayId, page: workoutPage } });
     } else if (sectionId === "food") {
         setHeaderDateText(getDateText(viewDate() ? parseKey(viewDate()) : new Date()));
         renderFood();
@@ -181,6 +231,7 @@ async function toggleDayDone() {
     if (!ok || workoutEntry() !== entry) return;
     entry.done = true;
     saveState();
+    writeResume({ workout: null });
     updateDayDoneButton("workout");
     returnToCalendar(getWorkoutDateKey(), true, "workout");
 }
