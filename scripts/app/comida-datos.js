@@ -161,9 +161,14 @@ const FOOD_CATALOG = {
         ["Atún Pronto aceite", "1 lata = 4 porciones", "latas", 4],
         /* Suli (Walmart, Palí, Más x Menos, Maxi Palí): lata de 140 g, ≈ 100 g escurrido (≈ 25 g de proteína) */
         ["Atún Suli en agua", "1 lata = 3,5 porciones", "latas", 3.5],
-        ["Atún Suli en aceite", "1 lata = 4,5 porciones", "latas", 4.5],
+        /* Suli lomo en trocitos en aceite, sin vegetales (etiqueta, por 56 g, 2,5 porciones por lata): 101 kcal,
+           8,2 g grasa, 6,3 g proteína, 1 g carbohidratos, 263 mg sodio → la lata entera (140 g, con su aceite) */
+        ["Atún Suli en aceite", "1 lata (140 g, con su aceite)", "latas", 1, { k: 252, c: 2.5, p: 15.8, f: 20.5, pt: { mg: 2.25, g: 2 } }],
         ["Sardimar Funcional", "1 lata = 3 porciones", "latas", 3],
         ["Sardina salsa-tomate", "1 lata = 3 porciones", "latas", 3],
+        /* Sardimar en salsa de tomate (etiqueta, por 55 g, 3 porciones por lata de 160 g): 70 kcal, 3 g grasa,
+           2 g carbohidratos, 8 g proteína, 165 mg sodio, 1010 mg omega 3 */
+        ["Sardinas Sardimar en salsa de tomate", "1 lata (160 g)", "latas", 1, { k: 210, c: 6, p: 24, f: 9, pt: { bg: 2.5, mg: 1 } }],
         ["Sardina light / Tesoro / Calvo", "1 lata = 2,5 porciones", "latas", 2.5],
         ["Whey protein", "1 scoop = 3 porciones", "scoops", 3]
     ],

@@ -71,8 +71,8 @@ const EXTRA_BY_NAME = {
     "Clara pasteurizada": [0, 140, 0, 0], "Jamón de pavo o light": [0, 450, 0.5, 0], "Queso cottage": [0, 180, 0, 0],
     "Queso ricotta": [0, 35, 0, 0], "String cheese light": [0, 200, 0, 0],
     "Atún Sabemas aceite": [0, 100, 0, 0], "Atún Sabemas / Member agua": [0, 100, 0, 0], "Atún Pronto aceite": [0, 100, 0, 0],
-    "Atún Suli en agua": [0, 110, 0, 0], "Atún Suli en aceite": [0, 100, 0, 0], "Sardimar Funcional": [0, 110, 0, 0],
-    "Sardina salsa-tomate": [0.2, 150, 0.5, 0], "Sardina light / Tesoro / Calvo": [0, 120, 0, 0],
+    "Atún Suli en agua": [0, 110, 0, 0], "Atún Suli en aceite": [0, 658, 0, 0], "Sardimar Funcional": [0, 110, 0, 0],
+    "Sardina salsa-tomate": [0.2, 150, 0.5, 0], "Sardinas Sardimar en salsa de tomate": [1, 495, 1.5, 0], "Sardina light / Tesoro / Calvo": [0, 120, 0, 0],
     /* whey: 1 scoop (3 porciones) = 1 porción con edulcorante */
     "Whey protein": [0, 45, 0, 1 / 3],
     "Res, hígado (INISA)": [0, 25, 0, 0], "Res, corazón (INISA)": [0, 25, 0, 0], "Cerdo, hígado (INISA)": [0, 30, 0, 0],
