@@ -168,7 +168,7 @@ const FOOD_CATALOG = {
         ["Sardina salsa-tomate", "1 lata = 3 porciones", "latas", 3],
         /* Sardimar en salsa de tomate (etiqueta, por 55 g, 3 porciones por lata de 160 g): 70 kcal, 3 g grasa,
            2 g carbohidratos, 8 g proteína, 165 mg sodio, 1010 mg omega 3 */
-        ["Sardinas Sardimar en salsa de tomate", "1 lata (160 g)", "latas", 1, { k: 210, c: 6, p: 24, f: 9, pt: { bg: 2.5, mg: 1 } }],
+        ["Sardinas Sardimar en salsa de tomate", "1 lata (160 g)", "latas", 1, { k: 210, c: 6, p: 24, f: 9, pt: { bg: 2, mg: 1.5, g: 0.5 } }],
         ["Sardina light / Tesoro / Calvo", "1 lata = 2,5 porciones", "latas", 2.5],
         ["Whey protein", "1 scoop = 3 porciones", "scoops", 3]
     ],
