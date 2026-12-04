@@ -179,8 +179,9 @@ const FOOD_CATALOG = {
         ["Carne de res (+15% grasa)", "28 g"],
         ["Cerdo (chuleta / beef steak)", "30 g"],
         ["Carne mechada (en salsa)", "35 g", { k: 65,  c: 1,  p: 7.5, f: 3.4, pt: { mg: 1 } }],
-        /* La misma carne mechada en estofado, medida en taza: 1/2 taza copeteada ≈ 100 g de carne con un poco de caldo */
-        ["Carne mechada en estofado", "1/2 taza copeteada (100 g)", "medias tazas", 1, { k: 186, c: 3, p: 21.4, f: 9.7, pt: { mg: 2.75 } }],
+        /* La misma carne mechada en estofado, medida en taza: 1 taza copeteada con su caldo ≈ 170 g de carne
+           y ~70 ml de caldo (la grasa del caldo suma un poco) */
+        ["Carne mechada en estofado", "1 taza copeteada con caldo (≈170 g de carne)", "tazas", 1, { k: 330, c: 5, p: 36, f: 18, pt: { mg: 4.5 } }],
         /* Pollo en salsa de coco (casero, con cebolla, chile y olores), por presa chica de alita (muslito con huesito).
            Pesadas: 15–20 g cada una con hueso y salsa → ~13 g de carne con piel (24 % proteína, 13 % grasa) + ~3 g de salsa
            ≈ 36 kcal, 3,3 g proteína, 2,4 g grasa cada una: 1 porción de proteína MG = 2 presas */
