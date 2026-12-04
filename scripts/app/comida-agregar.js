@@ -31,6 +31,18 @@ function frequentFoods(now = Date.now()) {
             : { g: s.g, item: (FOOD_CATALOG[s.g] || []).find(i => i[0] === s.n) || [s.n, "1 porción"] });
 }
 
+/* Los alimentos de FOOD_RECENT, ya ubicados en su grupo (los que no se encuentren se omiten) */
+function recentFoods() {
+    return FOOD_RECENT.map(name => {
+        if (FAST_FOOD_BY_KEY.has(name)) return { g: FAST_GROUP, fk: name };
+        for (const g of Object.keys(FOOD_CATALOG)) {
+            const item = FOOD_CATALOG[g].find(i => i[0] === name);
+            if (item) return { g, item };
+        }
+        return null;
+    }).filter(Boolean);
+}
+
 /* draft (opcional): armar o editar una comida guardada ({ id?, name?, items: [...] }); lo elegido va al borrador */
 function openFoodPicker(groupKey, draft = null) {
     const keys = groupKey ? [groupKey] : FOOD_GROUPS.map(g => g.k);
@@ -55,6 +67,9 @@ function openFoodPicker(groupKey, draft = null) {
             items: items.map(it => fastItem(`${chain} · ${it[0]}`))
         }));
     }
+    /* Recientes: lo agregado al catálogo en la última actualización (debajo de Frecuentes) */
+    const recent = recentFoods().filter(f => f.g === FAST_GROUP ? !groupKey : keys.includes(f.g));
+    if (recent.length) groups.unshift({ title: "Recientes", items: recent.map(f => f.g === FAST_GROUP ? fastItem(f.fk) : asItem(f.g, f.item)) });
     if (frequent.length) groups.unshift({ title: "Frecuentes", items: frequent.map(f => f.g === FAST_GROUP ? fastItem(f.fk) : asItem(f.g, f.item)) });
     /* Comidas guardadas, primero (no al armar una) */
     if (!groupKey && !draft) groups.unshift({ title: "Guardadas", items: [
@@ -102,6 +117,7 @@ function openFoodPicker(groupKey, draft = null) {
         filters: [
             { label: "Todos" },
             ...(frequent.length ? [{ label: "Frecuentes", match: t => t === "Frecuentes" }] : []),
+            ...(recent.length ? [{ label: "Recientes", match: t => t === "Recientes" }] : []),
             ...(groupKey ? [] : FOOD_GROUPS.map(g => ({ label: g.name, match: t => t === g.name }))),
             ...(groupKey ? [] : [
                 { label: "Comida rápida", match: t => t.startsWith("Comida rápida") },

@@ -501,6 +501,12 @@ test("entreno: una serie con menos peso que el del ejercicio no cuenta como supe
     assert.equal(call("exerciseStatus", [[10, 11]], [8], { kg: 60, kgs: { 0: 45 } }), "red", "bajo el mínimo sigue en rojo");
 });
 
+test("comida: todos los Recientes existen en el catálogo", () => {
+    const n = ev("FOOD_RECENT.length");
+    assert.ok(n > 0);
+    assert.equal(call("recentFoods").length, n, "cada nombre de FOOD_RECENT debe estar en el catálogo");
+});
+
 test("historial: días borrados y extraordinarios van juntos como Extraordinario, con estrella", () => {
     app(`state.routines = [{ id: "r1", name: "R", days: [{ id: "push", name: "Push", exercises: [{ id: "a", name: "Press", kg: 50, unit: "kg", series: [{ min: 8, max: 10 }] }] }] }];
         state.logs = { r1: { "2026-11-20": { dayId: "push", exercises: { a: { kg: 50, reps: [10] } } }, "2026-11-21": { dayId: "borrado", exercises: { a: { kg: 50, reps: [10] } } } },

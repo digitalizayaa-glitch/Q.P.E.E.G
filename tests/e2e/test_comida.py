@@ -62,7 +62,9 @@ def main():
             r["frecuentes_arriba"] = len(groups) > 1 and groups[0].lower() == "guardadas" and groups[1].lower() == "frecuentes"
             r["nueva_guardada"] = "Nueva comida guardada" in pg.locator(".picker-list > *").nth(1).inner_text()
             first = pg.locator(".picker-list > *").nth(3).inner_text()
-            r["solo_arroz_frecuente"] = "Arroz blanco" in first and pg.locator(".picker-list > *").nth(4).inner_text().lower().startswith("harinas")
+            # después de Frecuentes vienen los Recientes (lo último agregado al catálogo)
+            r["solo_arroz_frecuente"] = "Arroz blanco" in first and pg.locator(".picker-list > *").nth(4).inner_text().lower().startswith("recientes")
+            r["recientes_debajo_de_frecuentes"] = len(groups) > 2 and groups[2].lower() == "recientes"
             if SHOTS: pg.screenshot(path=f"{SHOTS}/menu_frecuentes.png")
 
             pg.locator(".picker-item", has_text="Arroz blanco").first.click(); navegador.quieto(pg)

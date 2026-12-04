@@ -49,6 +49,15 @@ function bandOf(ts) {
 const fmtTime = ts => new Date(ts).toLocaleTimeString("es-ES", { hour: "numeric", minute: "2-digit", hour12: true });
 
 /* [nombre, equivalencia de 1 porción, (opcional) unidad en plural, (opcional) porciones por unidad] */
+/* Lo último que se agregó al catálogo: sale como "Recientes" debajo de Frecuentes al agregar comida.
+   Cada vez que se agregan alimentos nuevos, esta lista se REEMPLAZA por los de esa actualización
+   (nombres del catálogo, o "Cadena · Nombre" para comida rápida, supermercado y bebidas) */
+const FOOD_RECENT = [
+    "Griego Plus fresa-banano (bebible)", "Griego Plus coco (bebible)", "Griego Plus arándano (bebible)",
+    "Griego Plus almendra (bebible)", "Griego Plus post entreno kiwi (bebible)", "Griego Plus post entreno guaraná (bebible)",
+    "Griego Plus vainilla (batido)", "Griego Plus frutos rojos (batido)", "Griego Plus piña-mora (batido)"
+];
+
 const FOOD_CATALOG = {
     h: [
         ["Arroz blanco", "1/3 taza (60 g)"],
