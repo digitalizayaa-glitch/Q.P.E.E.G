@@ -297,6 +297,29 @@ function initSwipe() {
 ["gesturestart", "gesturechange", "gestureend"].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 document.addEventListener("touchmove", e => { if (e.touches.length > 1 || (e.scale !== undefined && e.scale !== 1)) e.preventDefault(); }, { passive: false });
 
+/* Al volver a tocar un buscador o un campo de texto que ya tiene algo escrito, el cursor queda al final
+   (y se ve el final del texto), no al principio. Un toque dentro de un campo que ya tenía el foco
+   deja el cursor donde se tocó (para corregir en medio) */
+const CARET_END_FIELDS = ".picker-search, .dialog-input";
+let caretTapField = null;   /* el campo que se acaba de tocar sin tener el foco (el foco por código no cuenta) */
+document.addEventListener("pointerdown", e => {
+    const f = e.target.closest && e.target.closest(CARET_END_FIELDS);
+    caretTapField = f && document.activeElement !== f ? f : null;
+}, true);
+document.addEventListener("focusin", e => {
+    const f = e.target;
+    if (f !== caretTapField) return;
+    caretTapField = null;
+    const toEnd = () => {
+        if (document.activeElement !== f) return;
+        const n = f.value.length;
+        try { f.setSelectionRange(n, n); } catch { /* tipos sin selección */ }
+        f.scrollLeft = f.scrollWidth;
+    };
+    /* iOS pone el cursor donde se tocó justo después del foco: se corrige un instante después */
+    toEnd(); requestAnimationFrame(toEnd); setTimeout(toEnd, 60); setTimeout(toEnd, 180);
+});
+
 document.addEventListener("DOMContentLoaded", async () => {
     await stateReady;
     applySettings();
