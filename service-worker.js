@@ -4,7 +4,7 @@
    el nombre lleva un hash del contenido, así cada cambio publica una caché nueva sola. */
 
 /* <generado> */
-const CACHE_NAME = "qpeeg-e3219c146d";
+const CACHE_NAME = "qpeeg-afeeb2d0ae";
 const CORE_ASSETS = [
     "./",
     "./fonts/atkinson-400.woff",

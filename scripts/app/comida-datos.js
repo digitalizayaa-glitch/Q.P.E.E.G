@@ -53,9 +53,9 @@ const fmtTime = ts => new Date(ts).toLocaleTimeString("es-ES", { hour: "numeric"
    Cada vez que se agregan alimentos nuevos, esta lista se REEMPLAZA por los de esa actualización
    (nombres del catálogo, o "Cadena · Nombre" para comida rápida, supermercado y bebidas) */
 const FOOD_RECENT = [
-    "Griego Plus fresa-banano (bebible)", "Griego Plus coco (bebible)", "Griego Plus arándano (bebible)",
-    "Griego Plus almendra (bebible)", "Griego Plus post entreno kiwi (bebible)", "Griego Plus post entreno guaraná (bebible)",
-    "Griego Plus vainilla (batido)", "Griego Plus frutos rojos (batido)", "Griego Plus piña-mora (batido)"
+    "Yogurt griego fresa-banano Dos Pinos", "Yogurt griego coco Dos Pinos", "Yogurt griego arándano Dos Pinos",
+    "Yogurt griego almendra Dos Pinos", "Yogurt griego kiwi Dos Pinos (post entreno)", "Yogurt griego guaraná Dos Pinos (post entreno)",
+    "Yogurt griego vainilla Dos Pinos (batido)", "Yogurt griego frutos rojos Dos Pinos (batido)", "Yogurt griego piña-mora Dos Pinos (batido)"
 ];
 
 const FOOD_CATALOG = {
@@ -299,20 +299,18 @@ const FOOD_CATALOG = {
         /* Yogurts: natural (sin azúcar) y de sabor */
         ["Yogurt 0 % grasa natural", "1/2 taza (200 ml)", { k: 112, c: 15.4, p: 11.4, f: 0.4, pt: { l: 1 } }],
         ["Yogurt 0 % grasa de sabor (con edulcorante)", "1/2 taza (200 ml)", { k: 100, c: 14,   p: 10,   f: 0.4, pt: { l: 1 } }],
-        ["Yogurt griego natural Member's Selection", "1/2 taza (175 ml)", { k: 100, c: 6.4,  p: 17.4, f: 0.7, pt: { l: 0.5, bg: 1.5 } }],
-        ["Yogurt griego de sabor", "1/2 taza (175 ml)", { k: 150, c: 18,   p: 14,   f: 2,   pt: { l: 1, bg: 1 } }],
         /* Dos Pinos Griego Plus (deslactosado, alto en proteína, con stevia). Bebibles de 200 ml: fresa-banano según
            etiqueta (171 kcal, 27 g proteína, 10 g carbohidratos, 2,5 g grasa, 101 mg sodio); los demás sabores con las
            calorías publicadas y la misma fórmula. Batidos de 200 g (con creatina, ~20 g de proteína) */
-        ["Griego Plus fresa-banano (bebible)", "1 botella (200 ml)", "botellas", 1, { k: 171, c: 10, p: 27, f: 2.5, pt: { l: 0.75, bg: 3 } }],
-        ["Griego Plus coco (bebible)", "1 botella (200 ml)", "botellas", 1, { k: 171, c: 10, p: 27, f: 2.5, pt: { l: 0.75, bg: 3 } }],
-        ["Griego Plus arándano (bebible)", "1 botella (200 ml)", "botellas", 1, { k: 150, c: 9, p: 24, f: 2, pt: { l: 0.5, bg: 2.5 } }],
-        ["Griego Plus almendra (bebible)", "1 botella (200 ml)", "botellas", 1, { k: 153, c: 9, p: 24, f: 2.3, pt: { l: 0.5, bg: 2.5 } }],
-        ["Griego Plus post entreno kiwi (bebible)", "1 botella (200 ml)", "botellas", 1, { k: 154, c: 9, p: 25, f: 2, pt: { l: 0.5, bg: 2.5 } }],
-        ["Griego Plus post entreno guaraná (bebible)", "1 botella (200 ml)", "botellas", 1, { k: 154, c: 9, p: 25, f: 2, pt: { l: 0.5, bg: 2.5 } }],
-        ["Griego Plus vainilla (batido)", "1 vaso (200 g)", "vasos", 1, { k: 140, c: 11, p: 20, f: 2, pt: { l: 0.75, bg: 1.5 } }],
-        ["Griego Plus frutos rojos (batido)", "1 vaso (200 g)", "vasos", 1, { k: 149, c: 13, p: 20, f: 2, pt: { l: 1, bg: 1.5 } }],
-        ["Griego Plus piña-mora (batido)", "1 vaso (200 g)", "vasos", 1, { k: 150, c: 13, p: 20, f: 2, pt: { l: 1, bg: 1.5 } }],
+        ["Yogurt griego fresa-banano Dos Pinos", "1 botella (200 ml)", "botellas", 1, { k: 171, c: 10, p: 27, f: 2.5, pt: { l: 0.75, bg: 3 } }],
+        ["Yogurt griego coco Dos Pinos", "1 botella (200 ml)", "botellas", 1, { k: 171, c: 10, p: 27, f: 2.5, pt: { l: 0.75, bg: 3 } }],
+        ["Yogurt griego arándano Dos Pinos", "1 botella (200 ml)", "botellas", 1, { k: 150, c: 9, p: 24, f: 2, pt: { l: 0.5, bg: 2.5 } }],
+        ["Yogurt griego almendra Dos Pinos", "1 botella (200 ml)", "botellas", 1, { k: 153, c: 9, p: 24, f: 2.3, pt: { l: 0.5, bg: 2.5 } }],
+        ["Yogurt griego kiwi Dos Pinos (post entreno)", "1 botella (200 ml)", "botellas", 1, { k: 154, c: 9, p: 25, f: 2, pt: { l: 0.5, bg: 2.5 } }],
+        ["Yogurt griego guaraná Dos Pinos (post entreno)", "1 botella (200 ml)", "botellas", 1, { k: 154, c: 9, p: 25, f: 2, pt: { l: 0.5, bg: 2.5 } }],
+        ["Yogurt griego vainilla Dos Pinos (batido)", "1 vaso (200 g)", "vasos", 1, { k: 140, c: 11, p: 20, f: 2, pt: { l: 0.75, bg: 1.5 } }],
+        ["Yogurt griego frutos rojos Dos Pinos (batido)", "1 vaso (200 g)", "vasos", 1, { k: 149, c: 13, p: 20, f: 2, pt: { l: 1, bg: 1.5 } }],
+        ["Yogurt griego piña-mora Dos Pinos (batido)", "1 vaso (200 g)", "vasos", 1, { k: 150, c: 13, p: 20, f: 2, pt: { l: 1, bg: 1.5 } }],
         ["Yogurt natural Dos Pinos", "1/2 taza (165 ml)", { k: 101, c: 7.8,  p: 5.8,  f: 5.4, pt: { l: 1 } }],
         ["Yogurt de sabor con azúcar (batido o bebible)", "1/2 taza (165 ml)", { k: 163, c: 30.7, p: 6.6,  f: 1.8, pt: { l: 0.5, h: 1.5 } }],
         /* Etiqueta Dos Pinos (sabor chocolate, ½ taza = 63 g: 82 kcal) llevada a 70 g; cubre los demás sabores */
