@@ -145,6 +145,10 @@ const EXTRA_BY_NAME = {
     "Leche semidescremada 1,5 % (Coronado Nutritiva)": [0, 116, 0, 0], "Leche descremada": [0, 110, 0, 0],
     "Yogurt 0 % grasa natural": [0, 120, 0, 0], "Yogurt 0 % grasa de sabor (con edulcorante)": [0, 110, 0, 1],
     "Yogurt griego natural Member's Selection": [0, 60, 0, 0], "Yogurt griego de sabor": [0, 60, 10, 0],
+    "Griego Plus fresa-banano (bebible)": [0, 101, 0, 0.1], "Griego Plus coco (bebible)": [0, 101, 0, 0.1],
+    "Griego Plus arándano (bebible)": [0, 100, 0, 0.1], "Griego Plus almendra (bebible)": [0, 100, 0, 0.1],
+    "Griego Plus post entreno kiwi (bebible)": [0, 100, 0, 0.1], "Griego Plus post entreno guaraná (bebible)": [0, 100, 0, 0.1],
+    "Griego Plus vainilla (batido)": [0, 90, 0, 0.1], "Griego Plus frutos rojos (batido)": [0, 90, 0, 0.1], "Griego Plus piña-mora (batido)": [0, 90, 0, 0.1],
     "Yogurt natural Dos Pinos": [0, 100, 0, 0], "Yogurt de sabor con azúcar (batido o bebible)": [0, 100, 20, 0],
     /* Helado Prote: sin azúcar añadida, endulzado (sucralosa) */
     "Helado Prote DP (chocolate, coco y otros sabores)": [1, 70, 0, 1], "Leche condensada": [0, 95, 30, 0],
