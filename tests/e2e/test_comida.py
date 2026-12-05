@@ -94,10 +94,10 @@ def main():
             r["cuadro_mas_alto"] = box["y"] < 0.75 * (844 - 560) / 2 + 2 and 844 - (box["y"] + box["height"]) < 0.75 * (844 - 560) / 2 + 2
             if SHOTS: pg.screenshot(path=f"{SHOTS}/menu_filtros.png")
             pg.fill(".picker-search", "pechuga"); navegador.quieto(pg)
-            pg.locator(".picker-item", has_text="Pechuga").first.click(); navegador.quieto(pg)
+            pg.locator(".picker-item", has_text="Pechuga de pollo").first.click(); navegador.quieto(pg)
             pg.locator(".stepper-overlay button", has_text="Cancelar").click(); navegador.quieto(pg)
             r["cancelar_no_marca"] = pg.locator(".picker-item.picked").count() == 0   # con el filtro solo se ve la pechuga
-            pg.locator(".picker-item", has_text="Pechuga").first.click(); navegador.quieto(pg)
+            pg.locator(".picker-item", has_text="Pechuga de pollo").first.click(); navegador.quieto(pg)
             pg.locator(".stepper-overlay button", has_text="Agregar").click(); navegador.quieto(pg)
             pg.fill(".picker-search", ""); navegador.quieto(pg)
             r["varias_marcadas"] = pg.locator(".picker-item.picked").count() == 3
