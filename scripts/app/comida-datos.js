@@ -53,9 +53,7 @@ const fmtTime = ts => new Date(ts).toLocaleTimeString("es-ES", { hour: "numeric"
    Cada vez que se agregan alimentos nuevos, esta lista se REEMPLAZA por los de esa actualización
    (nombres del catálogo, o "Cadena · Nombre" para comida rápida, supermercado y bebidas) */
 const FOOD_RECENT = [
-    "Yogurt griego fresa-banano Dos Pinos", "Yogurt griego coco Dos Pinos", "Yogurt griego arándano Dos Pinos",
-    "Yogurt griego almendra Dos Pinos", "Yogurt griego kiwi Dos Pinos (post entreno)", "Yogurt griego guaraná Dos Pinos (post entreno)",
-    "Yogurt griego vainilla Dos Pinos (batido)", "Yogurt griego frutos rojos Dos Pinos (batido)", "Yogurt griego piña-mora Dos Pinos (batido)"
+    "Pollo en salsa de coco (solo pechuga)", "Pollo en salsa de coco (alitas con huesito)"
 ];
 
 const FOOD_CATALOG = {
@@ -194,7 +192,10 @@ const FOOD_CATALOG = {
         /* Pollo en salsa de coco (casero, con cebolla, chile y olores), por presa chica de alita (muslito con huesito).
            Pesadas: 15–20 g cada una con hueso y salsa → ~13 g de carne con piel (24 % proteína, 13 % grasa) + ~3 g de salsa
            ≈ 36 kcal, 3,3 g proteína, 2,4 g grasa cada una: 1 porción de proteína MG = 2 presas */
-        ["Pollo en salsa de coco (presa de alita)", "2 presas (muslitos de alita)", { k: 72, c: 0.8, p: 6.6, f: 4.8, pt: { mg: 1 } }],
+        ["Pollo en salsa de coco (alitas con huesito)", "2 presas chicas (muslitos de alita)", { k: 72, c: 0.8, p: 6.6, f: 4.8, pt: { mg: 1 } }],
+        /* La misma receta pero solo con pechuga (sin hueso ni piel): mucho más magra. 30 g de pechuga (31 % proteína,
+           3,6 % grasa) + ~10 g de salsa de coco (≈15 kcal, 1,5 g grasa) */
+        ["Pollo en salsa de coco (solo pechuga)", "30 g de pechuga con su salsa", { k: 65, c: 0.5, p: 9.4, f: 2.6, pt: { bg: 1.25, g: 0.5 } }],
         ["Costilla de cerdo al horno o a la parrilla", "25 g (sin hueso)", { k: 73,  c: 0,   p: 5.8, f: 5.4,  pt: { mg: 1 } }],
         ["Costilla de cerdo en salsa BBQ", "35 g (sin hueso)", { k: 120, c: 4.5, p: 7.5, f: 7.8,  pt: { mg: 1, h: 0.5 } }],
         ["Costilla de cerdo frita o en olla", "25 g (sin hueso)", { k: 99,  c: 0,   p: 7.3, f: 7.6,  pt: { mg: 1, g: 0.5 } }],
